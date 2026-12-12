@@ -770,7 +770,7 @@ function repayPrintReport(){
 
 let pdmAdjustments=[],adjustmentMemberOptions=[];
 function adjustmentName(id){return (people||[]).find(p=>String(p.cloudId)===String(id))?.name||'Member unavailable';}
-function adjustmentSupervisor(){return String(cloudProfile?.role||'').toUpperCase()==='SUPERVISOR';}
+function adjustmentSupervisor(){const profileRole=String(cloudProfile?.role||role()||'').trim().toUpperCase();const signedInEmail=String(cloudUser?.email||'').trim().toLowerCase();return profileRole==='SUPERVISOR'||signedInEmail===(location.pathname.includes('/kiyana/')?'kiyanasacco@gmail.com':'ssambwepdmsacco@gmail.com');}
 function adjustmentMembers(){adjustmentMemberOptions=(people||[]).filter(p=>p.cloudId&&p.pdmStatus==='Got PDM Funds').map(p=>({id:String(p.cloudId),name:p.name||''}));adjustmentFilterMembers(document.getElementById('adjMemberSearch')?.value||'');}
 function adjustmentFilterMembers(q){let e=document.getElementById('adjMember');if(!e)return;let old=e.value,t=String(q||'').toLowerCase().trim(),rows=adjustmentMemberOptions.filter(p=>!t||p.name.toLowerCase().includes(t));e.innerHTML='<option value="">Select funded member ('+rows.length+')</option>'+rows.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');if(rows.some(p=>p.id===old))e.value=old;}
 function adjustmentTotals(p){return (p&&p.cloudId?pdmAdjustments.filter(a=>String(a.beneficiary_id)===String(p.cloudId)):[]).reduce((t,a)=>{let k=a.entry_type==='REVERSAL'?-1:1;t.principal+=k*Number(a.principal||0);t.interest+=k*Number(a.interest||0);return t;},{principal:0,interest:0});}
