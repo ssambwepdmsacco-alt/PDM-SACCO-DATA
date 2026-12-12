@@ -125,7 +125,7 @@ async function smsAutoRepayment(updated,amount,receipt){if(!memberSmsPhone(updat
 function show(id){
  document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
  document.getElementById(id).classList.add('active');
- if(id==='dashboard'||id==='analysis')refresh();
+ if(id==='dashboard'||id==='analysis')refresh();if(id==='dashboard')slLoad().then(()=>slUpdateDashboardLoanTotals());
  if(id==='register')toggleFunding();
  if(id==='pdm')renderBulkList();
  if(id==='repaymentCentre'){repayToday();repayPopulateReportMembers();slLoad().then(()=>{repayRenderOptions();if(document.getElementById('repayMember')?.value)repayMemberChanged(true);});repayRenderOptions();}if(id==='saccoLoans'){slMembers();slLoad();}
@@ -807,6 +807,7 @@ function slFilterMembers(id,query){
 }
 async function slLoad(){if(!sb||!cloudUser)return;let a=await sb.from('sacco_loans').select('*').order('issue_date',{ascending:false});if(a.error){document.getElementById('slSummary').textContent=a.error.message;return;}let b=await sb.from('sacco_loan_payments').select('*').order('payment_date',{ascending:false});if(b.error){document.getElementById('slSummary').textContent=b.error.message;return;}let q=await sb.from('sacco_loan_applications').select('*').order('applied_at',{ascending:false});if(q.error){document.getElementById('slSummary').textContent=q.error.message;return;}slLoans=a.data||[];slPayments=b.data||[];slApplications=q.data||[];slRender();slLoansForMember();slRenderApplications();}
 function slPaid(id){return slPayments.filter(p=>p.loan_id===id).reduce((s,p)=>s+Number(p.amount||0),0);}
+function slUpdateDashboardLoanTotals(){const base=(people||[]).filter(p=>p.pdmStatus==='Got PDM Funds');const basePrincipal=base.reduce((n,p)=>n+Number(p.pdmAmount||0),0),basePaid=base.reduce((n,p)=>n+Number(p.paidBack||0),0),loanPrincipal=slLoans.reduce((n,l)=>n+Number(l.principal||0),0),loanPaid=slPayments.reduce((n,p)=>n+Number(p.amount||0),0),loanOutstanding=slLoans.reduce((n,l)=>n+Math.max(0,Number(l.principal||0)+Number(l.agreed_interest||0)-slPaid(l.id)),0),baseOutstanding=base.reduce((n,p)=>n+balance(p),0);const put=(id,value)=>{const e=document.getElementById(id);if(e)e.textContent=money(value);};put('cPdm',basePrincipal+loanPrincipal);put('cPaid',basePaid+loanPaid);put('cBalance',baseOutstanding+loanOutstanding);}
 function slRender(){
  const search=(document.getElementById('slSearch')?.value||'').trim().toLocaleLowerCase();
  const filtered=slLoans.filter(l=>{
